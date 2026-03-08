@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Funny Birthday Page</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at center, #1f1f1f 0%, #0b0b0b 70%);
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .hud {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #f5c542;
+      text-shadow: 0 0 8px rgba(245, 197, 66, 0.5);
+    }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      color: #8cff7a;
+      text-shadow: 0 0 8px rgba(140, 255, 122, 0.4);
+    }
+
+    .center-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .title {
+      font-size: clamp(32px, 5vw, 72px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 0;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.8s ease;
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.2),
+        0 0 25px rgba(255, 180, 50, 0.35),
+        0 0 45px rgba(255, 180, 50, 0.25);
+    }
+
+    .title.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .subtitle {
+      margin-top: 14px;
+      font-size: clamp(16px, 2vw, 24px);
+      color: #ddd;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.3s;
+    }
+
+    .subtitle.show {
+      opacity: 1;
+    }
+
+    .start-btn {
+      pointer-events: auto;
+      margin-top: 30px;
+      padding: 14px 26px;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(180deg, #ff8b2b, #d94f00);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .start-btn:active {
+      transform: scale(0.98);
+    }
+
+    .arena {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .item {
+      position: absolute;
+      font-size: 42px;
+      user-select: none;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+      animation: floatUp 3s ease-in-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translateY(40px) scale(0.6) rotate(0deg);
+      }
+      15% {
+        opacity: 1;
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-120px) scale(1.2) rotate(18deg);
+      }
+    }
+
+    .message-box {
+      margin-top: 24px;
+      min-height: 30px;
+      font-size: 20px;
+      color: #f5c542;
+      text-shadow: 0 0 10px rgba(245, 197, 66, 0.35);
+    }
+
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: opacity 0.15s linear;
+    }
+
+    .flash-overlay.active {
+      opacity: 1;
+    }
+
+    .whiteout-text {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+      font-size: clamp(22px, 4vw, 52px);
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s linear;
+    }
+
+    .whiteout-text.active {
+      opacity: 1;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 16px;
+      top: -20px;
+      opacity: 0.9;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 1;
+      }
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      color: #aaa;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="arena" id="arena"></div>
+
+  <div class="hud">
+    <div class="top-bar">
+      <div>🎮 Birthday Match</div>
+      <div id="status">Waiting...</div>
+    </div>
+    <div class="bottom-bar">
+      <div>HP: 100</div>
+      <div>Utility: C4 • HE • Flash</div>
+    </div>
+  </div>
+
+  <div class="center-wrap">
+    <h1 class="title" id="mainTitle">Ready for the Birthday Round?</h1>
+    <div class="subtitle" id="subTitle">Press the button and survive the flashbang surprise.</div>
+    <button class="start-btn" id="startBtn">Start Birthday Mission</button>
+    <div class="message-box" id="messageBox"></div>
+  </div>
+
+  <div class="flash-overlay" id="flash"></div>
+  <div class="whiteout-text" id="whiteText">FLASHED 😵‍💫</div>
+
+  <div class="hint">Funny game-inspired birthday animation</div>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const arena = document.getElementById("arena");
+    const flash = document.getElementById("flash");
+    const whiteText = document.getElementById("whiteText");
+    const mainTitle = document.getElementById("mainTitle");
+    const subTitle = document.getElementById("subTitle");
+    const messageBox = document.getElementById("messageBox");
+    const statusText = document.getElementById("status");
+
+    mainTitle.classList.add("show");
+    subTitle.classList.add("show");
+
+    const utilityItems = [
+      { icon: "💣", label: "C4 planted..." },
+      { icon: "💥", label: "HE grenade out!" },
+      { icon: "🧨", label: "More chaos deployed!" },
+      { icon: "✨", label: "Flashbang incoming!" }
+    ];
+
+    function spawnItem(icon, x, y) {
+      const el = document.createElement("div");
+      el.className = "item";
+      el.textContent = icon;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      arena.appendChild(el);
+
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function randomBetween(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function createConfetti() {
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * window.innerWidth + "px";
+        piece.style.animationDuration = (3 + Math.random() * 3) + "s";
+        piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+        const colors = ["#ff4d4d", "#ffd24d", "#4dff88", "#4db8ff", "#d24dff", "#ffffff"];
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+        arena.appendChild(piece);
+
+        setTimeout(() => piece.remove(), 6500);
+      }
+    }
+
+    async function runSequence() {
+      startBtn.disabled = true;
+      startBtn.textContent = "Mission Running...";
+      statusText.textContent = "Live";
+
+      mainTitle.textContent = "Round Started";
+      subTitle.textContent = "Something suspicious is happening...";
+      messageBox.textContent = "";
+
+      const positions = [
+        [120, 420],
+        [300, 300],
+        [550, 420],
+        [750, 280],
+        [950, 380]
+      ];
+
+      for (let i = 0; i < utilityItems.length; i++) {
+        const item = utilityItems[i];
+        const pos = positions[i % positions.length];
+        spawnItem(
+          item.icon,
+          Math.min(pos[0], window.innerWidth - 80),
+          Math.min(pos[1], window.innerHeight - 80)
+        );
+        messageBox.textContent = item.label;
+        await new Promise(resolve => setTimeout(resolve, 900));
+      }
+
+      messageBox.textContent = "Uh oh... you looked directly at the flash.";
+      statusText.textContent = "Flashed";
+
+      flash.classList.add("active");
+      whiteText.classList.add("active");
+
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      flash.classList.remove("active");
+      whiteText.classList.remove("active");
+
+      mainTitle.textContent = "🎉 HAPPY BIRTHDAY 🎉";
+      subTitle.textContent = "You survived the birthday flashbang!";
+      messageBox.textContent = "MVP of the celebration unlocked.";
+      statusText.textContent = "Victory";
+
+      createConfetti();
+
+      startBtn.textContent = "Play Again";
+      startBtn.disabled = false;
+    }
+
+    startBtn.addEventListener("click", () => {
+      arena.innerHTML = "";
+      runSequence();
+    });
+  </script>
+</body>
+</html>
